@@ -320,6 +320,24 @@
     white-space: nowrap;
   }
 
+  /* KHUNG BÀI ĐĂNG ĐANG TẢI: vệt sáng lướt qua */
+  .sk-card { border-radius: 18px; overflow: hidden; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .sk-b, .sk-img { position: relative; overflow: hidden; background: rgba(255,255,255,0.08); }
+  .sk-img { aspect-ratio: 16 / 10; border-radius: 0; }
+  .sk-b { border-radius: 8px; height: 12px; margin-top: 10px; }
+  .sk-body { padding: 14px 16px 16px; }
+  .sk-b.t { height: 17px; width: 70%; margin-top: 0; }
+  .sk-b.s { width: 45%; }
+  .sk-btns { display: flex; gap: 8px; margin-top: 16px; }
+  .sk-btns .sk-b { height: 36px; border-radius: 10px; margin: 0; flex: 1; }
+  .sk-b::after, .sk-img::after, .img-ld::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%); animation: skSweep 1.5s ease-in-out infinite; }
+  .sk-card:nth-child(2n) .sk-b::after, .sk-card:nth-child(2n) .sk-img::after { animation-delay: 0.18s; }
+  .sk-card:nth-child(3n) .sk-b::after, .sk-card:nth-child(3n) .sk-img::after { animation-delay: 0.36s; }
+  @keyframes skSweep { to { transform: translateX(100%); } }
+  .thumb-wrap.img-ld { position: relative; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .thumb-wrap.img-ld .card-thumb { opacity: 0; }
+  .card-thumb { transition: opacity 0.4s ease, transform 0.4s ease; }
+  .grid .sk-card { animation: none; }
   .card-thumb {
     width: 100%;
     height: auto;
@@ -1032,7 +1050,7 @@
   .ai-codebox, #aiCodeBox { margin-bottom: 6px; text-align: left; }
   @media (max-width: 700px) { header.topbar { position: static; } }
   @media (prefers-reduced-motion: reduce) {
-    .vip-badge, .vip-face, .vip-face::after, .vip-star, .vip-sp, .vp-shine, .vp-card::after, .ai-orb, .ai-line, .pop { animation: none !important; }
+    .sk-b::after, .sk-img::after, .img-ld::after, .vip-badge, .vip-face, .vip-face::after, .vip-star, .vip-sp, .vp-shine, .vp-card::after, .ai-orb, .ai-line, .pop { animation: none !important; }
   }
 </style>
 </head>
@@ -1375,7 +1393,7 @@
 
 <script>
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwuL-zwQUhelafXJJp1Cqvvc8xatPy9JdJTLDwrw0AEWsD5xvdqdpWCKqL02bMfg_RWFQ/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw4qiG7ED6VkD4dD748xpP4D_9QhjB5KsHTMVvQN-ElAF4xvj_DFCDZvoumgUo5EfD9rw/exec",
   API_TIMEOUT_MS: 30000
 };
 
@@ -1727,13 +1745,23 @@ function renderGridMessage(icon, text, withRetry) {
   if (withRetry) document.getElementById("btnRetryPosts").addEventListener("click", loadPosts);
 }
 
+function showPostsSkeleton(n) {
+  const grid = document.getElementById("postsGrid");
+  let h = "";
+  for (let i = 0; i < (n || 6); i++) h += '<div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-body"><div class="sk-b t"></div><div class="sk-b"></div><div class="sk-b s"></div><div class="sk-btns"><div class="sk-b"></div><div class="sk-b"></div></div></div></div>';
+  grid.innerHTML = h;
+  grid.setAttribute("aria-busy", "true");
+}
+
 let loadingPosts = false;
 async function loadPosts() {
   if (loadingPosts || !currentUser) return;
   loadingPosts = true;
+  if (!posts.length) showPostsSkeleton(6);
 
   const data = await callApi({ action: "getPosts", username: currentUser.username, password: currentUser.password });
   loadingPosts = false;
+  document.getElementById("postsGrid").removeAttribute("aria-busy");
 
   if (data.success) {
     posts = data.data || [];
@@ -1763,8 +1791,8 @@ function renderPosts() {
     const pointBadge = `<span class="point-tag">⭐ ${escapeHtml(post.diemCan)} đ</span>`;
     
     card.innerHTML = `
-      <div class="thumb-wrap" data-view="${escapeHtml(post.id)}">
-        <img class="card-thumb" src="${escapeHtml(thumb)}" loading="lazy" alt="" ondragstart="return false;">
+      <div class="thumb-wrap img-ld" data-view="${escapeHtml(post.id)}">
+        <img class="card-thumb" src="${escapeHtml(thumb)}" loading="lazy" alt="" ondragstart="return false;" onload="this.parentNode.classList.remove('img-ld')" onerror="this.parentNode.classList.remove('img-ld')">
         <div class="watermark-overlay">
           <span class="watermark-text">TP DESIGN PPTX</span>
         </div>
@@ -2747,6 +2775,13 @@ function aiThinkStart(rid) {
   }, 3000);
 
   return {
+    note(label) {
+      if (stopped) return;
+      const now = Date.now();
+      steps[steps.length - 1].t1 = now;
+      steps.push({ label: label, t0: now, t1: 0 });
+      draw(); aiScroll();
+    },
     stop(ok) {
       stopped = true; clearInterval(tk); clearInterval(pl);
       const now = Date.now();
@@ -2774,11 +2809,24 @@ async function aiSend() {
   const rid = "r" + Math.random().toString(36).slice(2, 10);
   const th = aiThinkStart(rid);
 
-  const data = await callApiPost({
+  let data = await callApiPost({
     action: "chat", username: currentUser.username, password: currentUser.password, rid, text,
     imgBase: AI.userImgs.length,
     images: imgs.map(i => ({ mime: i.mime, data: i.data }))
-  });
+  }, 120000);
+  // Kết nối chậm/đứt: máy chủ vẫn xử lý tiếp và lưu kết quả, nên hỏi lại thay vì báo lỗi ngay
+  if (data && data.networkError) {
+    th.note("Máy chủ đang bận xử lý lâu, mình chờ kết quả giúp bạn (không cần gửi lại)");
+    const t1 = Date.now(); let got = null;
+    while (Date.now() - t1 < 240000) {
+      await new Promise(r => setTimeout(r, 5000));
+      const r = await callApi({ action: "chatResult", username: currentUser.username, password: currentUser.password, rid }, 20000);
+      if (r && r.missing) break;
+      if (r && !r.networkError && !r.pending) { got = r; break; }
+    }
+    if (got) data = got;
+    else { data = { success: false, message: "Máy chủ xử lý quá lâu nên chưa trả được kết quả. Bạn bấm gửi lại giúp mình nhé, nội dung vẫn còn trong khung chat." }; $ai("aiTxt").value = text; }
+  }
   th.stop(!!(data && data.success));
 
   AI.busy = false; $ai("aiSend").disabled = !AI.vip;
