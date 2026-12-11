@@ -640,7 +640,7 @@
   }
 
   /* ==========================================
-     AI SLIDE (TP DESIGN PPTX INTELLIGENCE - BETA 2)
+     AI SLIDE (TP DESIGN PPTX INTELLIGENCE - BETA 3)
      KHUNG CHAT NỀN ĐEN
      ========================================== */
   #chatView { display: none; }
@@ -658,7 +658,48 @@
   .ai-m, .ai-m *, .ai-plan, .ai-plan *, .ai-input { user-select: text; -webkit-user-select: text; }
   .ai-m { max-width: 88%; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; line-height: 1.55; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
   .ai-m.bot { background: #141414; border: 1px solid rgba(255,255,255,0.12); border-top-left-radius: 6px; }
-  .ai-m.user { margin-left: auto; background: linear-gradient(120deg, var(--aurora-violet), #4a7dff); border-top-right-radius: 6px; }
+  .ai-head-r { display: flex; gap: 8px; flex: none; }
+  .ai-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 12px 18px 0; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); z-index: 1; }
+  .ai-tabs button { position: relative; z-index: 1; border: 0; background: transparent; color: var(--text-dim); font: 700 13px var(--font-body); padding: 9px 8px; border-radius: 12px; cursor: pointer; transition: color 0.25s; }
+  .ai-tabs button.on { color: #fff; }
+  .ai-tabs button:disabled { cursor: default; opacity: 0.6; }
+  .ai-tabs i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: linear-gradient(135deg, #7c5cff, #4a7dff 60%, #33b6e6); box-shadow: 0 6px 18px -6px rgba(90,100,255,0.8), inset 0 1px 0 rgba(255,255,255,0.4); transition: transform 0.32s cubic-bezier(0.3, 1.2, 0.4, 1); }
+  .ai-tabs.asst i { transform: translateX(100%); background: linear-gradient(135deg, #12b8a0, #2f9cff 70%); box-shadow: 0 6px 18px -6px rgba(30,170,200,0.8), inset 0 1px 0 rgba(255,255,255,0.4); }
+  #aiHist { position: absolute; top: 0; right: 0; bottom: 0; width: min(350px, 100%); z-index: 7; display: flex; flex-direction: column; padding: 16px 14px; background: linear-gradient(160deg, rgba(40,30,80,0.92), rgba(14,10,34,0.96)); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); border-left: 1px solid rgba(255,255,255,0.18); box-shadow: -20px 0 50px -10px rgba(0,0,0,0.6); transform: translateX(105%); transition: transform 0.32s cubic-bezier(0.3, 1, 0.4, 1); border-radius: 0 30px 30px 0; }
+  #aiHist.open { transform: none; }
+  .ah-top { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+  .ah-sub { font-size: 11.5px; color: var(--text-dim); margin: 4px 0 10px; line-height: 1.45; }
+  #aiHistList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .ah-it { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 16px; cursor: pointer; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); transition: background 0.2s, transform 0.2s; }
+  .ah-it:hover { background: rgba(255,255,255,0.12); transform: translateX(-2px); }
+  .ah-it.on { border-color: rgba(51,230,201,0.6); background: rgba(51,230,201,0.1); }
+  .ah-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 11px; font-size: 16px; background: linear-gradient(135deg, rgba(124,92,255,0.55), rgba(74,125,255,0.55)); }
+  .ah-it.asst .ah-ic { background: linear-gradient(135deg, rgba(18,184,160,0.55), rgba(47,156,255,0.55)); }
+  .ah-tx { min-width: 0; flex: 1; } .ah-tx b { display: block; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ah-tx small { color: var(--text-dim); font-size: 11px; }
+  .ah-del { border: 0; background: transparent; color: var(--text-dim); font-size: 14px; cursor: pointer; padding: 6px; border-radius: 8px; opacity: 0.7; } .ah-del:hover { background: rgba(255,80,80,0.25); color: #fff; opacity: 1; }
+  .ah-empty { color: var(--text-dim); font-size: 13px; text-align: center; padding: 30px 10px; line-height: 1.6; }
+  .ai-loadhist { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+  .ai-loadhist span { position: relative; overflow: hidden; height: 46px; border-radius: 16px; background: rgba(255,255,255,0.07); width: 70%; }
+  .ai-loadhist span:nth-child(2) { width: 85%; align-self: flex-end; } .ai-loadhist span:nth-child(3) { width: 60%; height: 70px; }
+  .ai-loadhist span::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%); animation: skSweep 1.5s ease-in-out infinite; }
+  .md-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.14); }
+  .md-acts button { font: 600 12px var(--font-body); color: var(--text-main); padding: 6px 12px; border-radius: 999px; cursor: pointer; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); transition: background 0.2s; }
+  .md-acts button:hover { background: rgba(255,255,255,0.16); }
+  .ai-m.md { line-height: 1.65; }
+  .ai-m.md p { margin: 0 0 9px; } .ai-m.md p:last-child { margin-bottom: 0; }
+  .ai-m.md ul, .ai-m.md ol { margin: 4px 0 9px; padding-left: 22px; } .ai-m.md li { margin: 3px 0; }
+  .ai-m.md .md-h { font-weight: 800; font-size: 15.5px; margin: 10px 0 5px; }
+  .ai-m.md code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(255,255,255,0.1); padding: 1px 6px; border-radius: 6px; }
+  .ai-m.md .md-code { margin: 6px 0 10px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1); overflow-x: auto; }
+  .ai-m.md .md-code code { background: transparent; padding: 0; font-size: 12.5px; line-height: 1.55; white-space: pre; }
+  .ai-m.md .md-tbl { overflow-x: auto; margin: 6px 0 10px; } .ai-m.md table { border-collapse: collapse; font-size: 13px; }
+  .ai-m.md th, .ai-m.md td { border: 1px solid rgba(255,255,255,0.18); padding: 5px 10px; } .ai-m.md th { background: rgba(255,255,255,0.08); }
+  .ai-m.md a { color: #7fe9d6; }
+  .ai-m.md .md-src { margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+  .ai-m.md .kx.disp { display: block; margin: 8px 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+  .ai-m.md .katex { font-size: 1.08em; }
+  .ai-m.user {  margin-left: auto; background: linear-gradient(120deg, var(--aurora-violet), #4a7dff); border-top-right-radius: 6px; }
   .ai-m .ai-th { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .ai-m .ai-th img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--glass-edge-lo); }
   .ai-prog { color: var(--text-dim); font-size: 13px; display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
@@ -762,6 +803,12 @@
   .sl-img span { font-size: calc(7cqw * var(--k, 1)); line-height: 1; }
   /* ẢNH THẬT TRONG SLIDE */
   .sl-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .sl-bgart { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; }
+  .sl.dark .sl-card { background: rgba(255,255,255,0.1); }
+  .sl.dark .sl-card h5, .sl.dark .sl-st b, .sl.dark .sl-bigt { color: #fff; }
+  .sl.dark .sl-ul li::before { background: var(--b); }
+  .sl.dark .sl-st i { border-color: var(--d); }
+  .sl.dark .sl-bars, .sl.dark .sl-bl { border-color: rgba(255,255,255,0.3); }
   .sl-bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
   .sl-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.25) 100%); }
   .sl-veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(20,10,60,0.22)); }
@@ -1201,10 +1248,11 @@
     <div id="chatView">
       <div class="ai-stage glass">
         <div class="ai-head">
-          <div class="ai-head-l"><span class="ai-orb"><svg class="ai-avs" viewBox="0 0 128 128"><use href="#tpAvatar"/></svg></span><div class="ai-head-title">TP DESIGN PPTX INTELLIGENCE<small>BETA 2 · Tra cứu web, suy nghĩ sâu, ảnh thật làm nền và lồng vào slide</small></div></div>
-          <button class="btn btn-ghost" id="aiNew">✨ Cuộc trò chuyện mới</button>
+          <div class="ai-head-l"><span class="ai-orb"><svg class="ai-avs" viewBox="0 0 128 128"><use href="#tpAvatar"/></svg></span><div class="ai-head-title">TP DESIGN PPTX INTELLIGENCE<small id="aiSub">BETA 3</small></div></div>
+          <div class="ai-head-r"><button class="btn btn-ghost" id="aiHistBtn">🕘 Lịch sử</button><button class="btn btn-ghost" id="aiNew">✨ Cuộc mới</button></div>
         </div>
-        <div class="ai-pills"><span>🌐 Tra cứu web</span><span>🧠 Suy nghĩ sâu</span><span>🖼 Ảnh thật cho slide</span></div>
+        <div class="ai-tabs" id="aiTabs" role="tablist"><button data-m="slide" role="tab" class="on">🎨 Thiết kế slide</button><button data-m="assistant" role="tab">💬 Trợ lý cá nhân</button><i></i></div>
+        <div class="ai-pills" id="aiPills"></div>
         <div id="aiMsgs"></div>
         <div class="ai-bar">
           <div id="aiThumbs"></div>
@@ -1214,7 +1262,14 @@
             <textarea id="aiTxt" class="ai-input" rows="1" placeholder="Nêu chủ đề hoặc dán nội dung bài, AI sẽ tra cứu và làm slide. Ví dụ: làm 10 slide về năng lượng mặt trời ở Việt Nam, có ảnh thật..."></textarea>
             <button class="btn btn-primary ai-ib" id="aiSend" title="Gửi">➤</button>
           </div>
-          <div class="ai-hint">Enter để gửi, Shift+Enter xuống dòng. Dán ảnh (Ctrl+V) hoặc kéo thả vào khung chat. Tối đa 3 ảnh mỗi lần gửi. Ảnh bạn gửi sẽ được AI lồng vào slide. Muốn sửa cứ nhắn tiếp, ví dụ: "viết chi tiết hơn slide 3" hoặc "tìm thêm số liệu mới nhất trên mạng".</div>
+          <div class="ai-hint" id="aiHint"></div>
+        </div>
+
+        <!-- Lịch sử trò chuyện -->
+        <div id="aiHist" aria-hidden="true">
+          <div class="ah-top"><b>🕘 Lịch sử trò chuyện</b><button class="gal-close" id="aiHistClose" aria-label="Đóng">✕</button></div>
+          <div class="ah-sub">Mọi cuộc trò chuyện được lưu theo tài khoản của bạn, mở lại trên thiết bị nào cũng được.</div>
+          <div id="aiHistList"></div>
         </div>
 
         <!-- Bảng kính mờ liquid glass: hiện khi chưa phải VIP -->
@@ -1239,6 +1294,7 @@
 <div id="slideViewer">
   <div class="sv-top">
     <div id="svTitle"></div>
+    <button class="btn btn-primary" id="svPptx" style="padding:7px 14px;font-size:12.5px;margin-left:auto">📥 Tải PPTX</button>
     <button class="gal-close" id="svClose" aria-label="Đóng">✕</button>
   </div>
   <div class="sv-stage">
@@ -1393,7 +1449,7 @@
 
 <script>
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw6-YbioLV0dazYXjZjfRItliFXDAIOSXzEFmY3WX4ZPfNaRCEEUUBh2jKrnp8NJJFlrA/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw4qiG7ED6VkD4dD748xpP4D_9QhjB5KsHTMVvQN-ElAF4xvj_DFCDZvoumgUo5EfD9rw/exec",
   API_TIMEOUT_MS: 30000
 };
 
@@ -2312,10 +2368,10 @@ async function aiSyncVip() {
 }
 
 /* ==========================================
-   AI SLIDE: TP DESIGN PPTX INTELLIGENCE - BETA 2
+   AI SLIDE: TP DESIGN PPTX INTELLIGENCE - BETA 3
    Dùng chung tài khoản đang đăng nhập. VIP lấy từ cột H sheet Users.
    ========================================== */
-const AI = { vip: false, busy: false, checked: false, files: [], plan: null, userImgs: [] };
+const AI = { vip: false, busy: false, checked: false, files: [], plan: null, userImgs: [], mode: "slide", convId: "", convs: [], name: "" };
 const $ai = id => document.getElementById(id);
 
 async function callApiPost(params, timeoutMs) {
@@ -2351,7 +2407,8 @@ function aiLock(locked) {
 }
 
 function aiReset() {
-  AI.vip = false; AI.busy = false; AI.checked = false; AI.files = []; AI.plan = null; AI.userImgs = [];
+  AI.vip = false; AI.busy = false; AI.checked = false; AI.files = []; AI.plan = null; AI.userImgs = []; AI.convs = []; AI.convId = "";
+  $ai("aiHist").classList.remove("open");
   aiDrawThumbs();
   $ai("aiMsgs").innerHTML = "";
   aiLock(true);
@@ -2372,15 +2429,45 @@ function aiAddMsg(who, text, imgs) {
   row.appendChild(d); $ai("aiMsgs").appendChild(row); aiScroll(); return d;
 }
 function aiScroll() { const m = $ai("aiMsgs"); m.scrollTop = m.scrollHeight; }
+const AI_MODE = {
+  slide: {
+    sub: "BETA 3 · Thiết kế slide: tra cứu web, suy nghĩ sâu, ảnh thật, nền tự thiết kế, xuất PPTX",
+    pills: ["🌐 Tra cứu web", "🧠 Suy nghĩ sâu", "🖼 Ảnh thật cho slide", "🎨 Nền tự thiết kế", "📥 Xuất PPTX"],
+    ph: "Nêu chủ đề hoặc dán nội dung bài, AI sẽ tra cứu và làm slide. Ví dụ: làm 10 slide về năng lượng mặt trời ở Việt Nam, có ảnh thật...",
+    hint: 'Enter để gửi, Shift+Enter xuống dòng. Dán ảnh (Ctrl+V) hoặc kéo thả vào khung chat. Tối đa 3 ảnh mỗi lần gửi, ảnh bạn gửi sẽ được AI lồng vào slide. Muốn sửa cứ nhắn tiếp, ví dụ: "viết chi tiết hơn slide 3" hoặc "tìm thêm số liệu mới nhất trên mạng".',
+    chips: ["Làm 10 slide về năng lượng mặt trời ở Việt Nam, có ảnh thật", "Giới thiệu Vịnh Hạ Long cho bài thuyết trình du lịch", "Phân tích xu hướng AI trong giáo dục, kèm số liệu mới nhất", "Bài tuyên truyền an toàn giao thông cho học sinh"]
+  },
+  assistant: {
+    sub: "BETA 3 · Trợ lý cá nhân: hỏi đáp, giải toán từ ảnh, viết code, tra cứu web",
+    pills: ["🧮 Giải toán từ ảnh", "💻 Viết code", "🌐 Tra cứu web", "🧠 Suy nghĩ sâu", "🕘 Lưu lịch sử"],
+    ph: "Hỏi mình bất cứ điều gì: giải bài tập từ ảnh đề, viết code, dịch, soạn nội dung, giải thích kiến thức...",
+    hint: "Enter để gửi, Shift+Enter xuống dòng. Dán ảnh (Ctrl+V) hoặc kéo thả để gửi ảnh đề bài, tối đa 3 ảnh mỗi lần. Mình nhớ cả cuộc trò chuyện nên bạn cứ hỏi nối tiếp, ví dụ: \"giải thích bước 2\" hoặc \"viết lại ngắn hơn\".",
+    chips: ["@Giải giúp mình bài toán trong ảnh (hãy gửi ảnh đề bài kèm theo)", "Giải thích đạo hàm cho học sinh lớp 11 bằng ví dụ dễ hiểu", "Viết hàm Python kiểm tra số nguyên tố rồi giải thích từng dòng", "Tin tức công nghệ AI mới nhất tuần này có gì đáng chú ý?"]
+  }
+};
+function aiApplyModeUI() {
+  const m = AI_MODE[AI.mode];
+  $ai("aiTabs").classList.toggle("asst", AI.mode === "assistant");
+  Array.prototype.forEach.call($ai("aiTabs").querySelectorAll("button"), b => { b.classList.toggle("on", b.dataset.m === AI.mode); b.setAttribute("aria-selected", b.dataset.m === AI.mode); });
+  $ai("aiSub").textContent = m.sub;
+  $ai("aiPills").innerHTML = m.pills.map(t => "<span>" + escapeHtml(t) + "</span>").join("");
+  $ai("aiTxt").placeholder = m.ph;
+  $ai("aiHint").textContent = m.hint;
+}
 function aiGreet(name) {
-  aiAddMsg("bot", "Xin chào " + name + "! Mình là TP DESIGN PPTX INTELLIGENCE.\nBạn chỉ cần nêu chủ đề hoặc dán nội dung bài. Mình sẽ tra cứu thông tin mới trên mạng, đối chiếu cho chính xác, viết nội dung cụ thể rồi vẽ từng slide kèm ảnh thật theo đúng chủ đề bạn muốn. Có thể gửi thêm ảnh tài liệu hoặc slide cũ để mình đọc. Muốn chỉnh gì cứ nhắn tiếp nhé.");
+  if (AI.mode === "assistant") {
+    aiAddMsg("bot", "Xin chào " + name + "! Mình là TP DESIGN PPTX INTELLIGENCE ở chế độ Trợ lý cá nhân. Hỏi gì mình cũng cố giúp như một trợ lý AI thực thụ: giải toán và bài tập từ ảnh chụp đề, viết và sửa code, dịch thuật, soạn nội dung, giải thích kiến thức, tra cứu thông tin mới trên mạng. Mọi cuộc trò chuyện được lưu ở nút 🕘 Lịch sử. Cần làm bài thuyết trình thì chuyển sang tab 🎨 Thiết kế slide nhé.");
+  } else {
+    aiAddMsg("bot", "Xin chào " + name + "! Mình là TP DESIGN PPTX INTELLIGENCE ở chế độ Thiết kế slide.\nBạn chỉ cần nêu chủ đề hoặc dán nội dung bài. Mình sẽ tra cứu thông tin mới trên mạng, đối chiếu cho chính xác, viết nội dung cụ thể, tự thiết kế nền và chèn ảnh thật cho từng slide, rồi bạn tải về file PPTX. Có thể gửi thêm ảnh tài liệu hoặc slide cũ để mình đọc. Muốn chỉnh gì cứ nhắn tiếp, còn hỏi đáp thông thường thì dùng tab 💬 Trợ lý cá nhân nhé.");
+  }
   aiSuggest();
 }
 function aiSuggest() {
   const w = document.createElement("div"); w.className = "ai-sugg";
-  ["Làm 10 slide về năng lượng mặt trời ở Việt Nam, có ảnh thật", "Giới thiệu Vịnh Hạ Long cho bài thuyết trình du lịch", "Phân tích xu hướng AI trong giáo dục, kèm số liệu mới nhất", "Bài tuyên truyền an toàn giao thông cho học sinh"].forEach(t => {
-    const b = document.createElement("button"); b.className = "btn btn-ghost ai-chip"; b.textContent = t;
-    b.onclick = () => { if (AI.busy || !AI.vip) return; $ai("aiTxt").value = t; w.remove(); aiSend(); };
+  AI_MODE[AI.mode].chips.forEach(t => {
+    const fill = t.charAt(0) === "@", label = fill ? t.slice(1) : t;
+    const b = document.createElement("button"); b.className = "btn btn-ghost ai-chip"; b.textContent = label;
+    b.onclick = () => { if (AI.busy || !AI.vip) return; $ai("aiTxt").value = label; if (fill) { $ai("aiTxt").focus(); return; } w.remove(); aiSend(); };
     w.appendChild(b);
   });
   $ai("aiMsgs").appendChild(w); aiScroll();
@@ -2414,7 +2501,7 @@ async function aiCheck() {
     $ai("aiZalo").textContent = "💬 Liên hệ Admin đăng ký VIP";
     $ai("aiMsgs").innerHTML = "";
     aiLock(false);
-    aiGreet(data.name || currentUser.hoTen);
+    await aiBoot(data.name || currentUser.hoTen);
   } else if (data.success) {
     AI.checked = true;
     setVipInfo(data);
@@ -2442,10 +2529,7 @@ $ai("aiCode").addEventListener("keydown", e => { if (e.key === "Enter" && !e.rep
 $ai("aiRecheck").addEventListener("click", () => { AI.checked = false; aiCheck(); });
 $ai("aiNew").addEventListener("click", async () => {
   if (!AI.vip || AI.busy) return;
-  $ai("aiMsgs").innerHTML = "";
-  AI.plan = null; AI.userImgs = [];
-  aiGreet(currentUser.hoTen);
-  callApiPost({ action: "chatReset", username: currentUser.username, password: currentUser.password }, 20000);
+  aiStartNew();
 });
 
 /* ==========================================
@@ -2511,7 +2595,8 @@ function fitSlides(root) {
 function renderSlide(s, pal, big) {
   const c = slideColors(pal), E = escapeHtml;
   const L = s.layout || "bullets";
-  const dark = ["title", "section", "quote", "closing", "image-full"].indexOf(L) >= 0;
+  const bgd = slideBg(s, c, L), dark = bgd.tone === "dark";
+  const photoBgL = ["title", "section", "quote", "closing", "image-full"].indexOf(L) >= 0;
   const bl = s.bullets || [];
   const items = (s.items && s.items.length) ? s.items : bl.map(t => ({ heading: "", text: t }));
   const ul = arr => '<ul class="sl-ul">' + arr.map(t => "<li>" + E(t) + "</li>").join("") + "</ul>";
@@ -2525,7 +2610,7 @@ function renderSlide(s, pal, big) {
   if (un > 0 && AI.userImgs[un - 1] && /^data:image\//.test(AI.userImgs[un - 1].url)) { photoUrl = AI.userImgs[un - 1].url; photoCredit = "Ảnh của bạn"; }
   const imgTag = cls => '<img class="' + cls + '" src="' + E(photoUrl) + '" alt="' + E(s.visual || s.title) + '" referrerpolicy="no-referrer" loading="lazy" draggable="false" onerror="this.remove()">';
   const creditHtml = photoUrl ? '<div class="sl-credit">📷 ' + E(String(photoCredit).slice(0, 70)) + "</div>" : "";
-  const splitBody = rev => title + '<div class="sl-split' + (rev ? " rev" : "") + '"><div class="sl-img">' + (photoUrl ? imgTag("sl-photo") : "") + "<span>🖼</span>" + E((s.visual || "Hình minh họa").slice(0, 110)) + (photoUrl ? creditHtml : "") + '</div><div class="sl-txt">' + ul(listArr.slice(0, 5)) + "</div></div>";
+  const splitBody = rev => title + '<div class="sl-split' + (rev ? " rev" : "") + '"><div class="sl-img">' + (photoUrl ? imgTag("sl-photo") + creditHtml : bgSvg(bgd.style, bgd.c1, bgd.c2, "dark", bgd.seed + 7, false)) + '</div><div class="sl-txt">' + ul(listArr.slice(0, 5)) + "</div></div>";
   let rootCredit = creditHtml;
 
   let body = "";
@@ -2570,9 +2655,311 @@ function renderSlide(s, pal, big) {
   }
 
   // Slide nền tối có ảnh: ảnh phủ toàn slide + lớp phủ tối để chữ trắng đọc rõ
-  const bg = (dark && photoUrl) ? imgTag("sl-bgimg") + '<div class="sl-shade"></div>' : ((L === "image-bg" && photoUrl) ? imgTag("sl-bgimg") + '<div class="sl-veil"></div>' : "");
+  const bg = (photoBgL && photoUrl) ? imgTag("sl-bgimg") + '<div class="sl-shade"></div>' : ((L === "image-bg" && photoUrl) ? imgTag("sl-bgimg") + '<div class="sl-veil"></div>' : bgSvg(bgd.style, bgd.c1, bgd.c2, bgd.tone, bgd.seed, false));
   if (L === "image-bg" && photoUrl) rootCredit = creditHtml;
   return '<div class="sl' + (dark ? " dark" : "") + (big ? " big" : "") + '" style="--a:' + c.a + ";--b:" + c.b + ";--d:" + c.d + '">' + bg + '<div class="sl-in sl-' + L + '">' + body + "</div>" + rootCredit + "</div>";
+}
+
+/* ---------- NỀN TỰ THIẾT KẾ (SVG do hệ thống vẽ theo bg_style, bg_tone, màu AI chọn) ---------- */
+const BG_STYLES = ["aurora", "mesh", "waves", "dots", "grid", "blobs", "rings", "diagonal", "stripes", "solid"];
+let BG_UID = 0;
+function hexRgb(h) { h = safeHex(h, "#7c5cff").slice(1); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function rgbHex(a) { return "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join(""); }
+function mixHex(a, b, t) { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * t)); }
+function hashStr(s) { let h = 2166136261; String(s).split("").forEach(ch => { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }); return h >>> 0; }
+function rng(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+function blobPath(cx, cy, r, R) {
+  const n = 7, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (0.72 + R() * 0.55); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  let d = "M" + ((pts[0][0] + pts[n - 1][0]) / 2).toFixed(0) + "," + ((pts[0][1] + pts[n - 1][1]) / 2).toFixed(0);
+  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; d += " Q" + p[0].toFixed(0) + "," + p[1].toFixed(0) + " " + ((p[0] + q[0]) / 2).toFixed(0) + "," + ((p[1] + q[1]) / 2).toFixed(0); }
+  return d + "Z";
+}
+function wavePath(W, H, y0, amp, ph, freq) {
+  let d = "M0," + H + " L0," + y0.toFixed(0);
+  for (let x = 0; x <= W; x += 20) d += " L" + x + "," + (y0 + Math.sin(x / W * Math.PI * 2 * freq + ph) * amp).toFixed(1);
+  return d + " L" + W + "," + H + "Z";
+}
+function bgSvg(style, c1, c2, tone, seed, px) {
+  const W = 1600, H = 900, R = rng(seed), dk = tone === "dark", u = "bg" + (++BG_UID);
+  const b1 = dk ? mixHex(c1, "#000000", 0.76) : mixHex(c1, "#ffffff", 0.95), b2 = dk ? mixHex(c2, "#000000", 0.62) : mixHex(c2, "#ffffff", 0.89), c3 = mixHex(c1, c2, 0.5);
+  const k = dk ? 1 : 0.5;
+  let d = '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b1 + '"/><stop offset="1" stop-color="' + b2 + '"/></linearGradient>';
+  let s = '<rect width="' + W + '" height="' + H + '" fill="url(#' + u + 'g)"/>';
+  const blur = '<filter id="' + u + 'f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="95"/></filter>';
+  switch (style) {
+    case "aurora": {
+      d += blur;
+      s += '<g filter="url(#' + u + 'f)" opacity="' + (0.85 * (dk ? 1 : 0.6)).toFixed(2) + '">' +
+        [[c1, 0.15, 0.2, 520, 260], [c2, 0.82, 0.3, 480, 230], [c3, 0.55, 0.95, 640, 240]].map(a => '<ellipse cx="' + (a[1] * W + (R() - 0.5) * 160).toFixed(0) + '" cy="' + (a[2] * H + (R() - 0.5) * 120).toFixed(0) + '" rx="' + a[3] + '" ry="' + a[4] + '" fill="' + a[0] + '" opacity=".7" transform="rotate(' + ((R() - 0.5) * 40).toFixed(0) + ')"/>').join("") + "</g>";
+      break;
+    }
+    case "mesh": {
+      [[c1, 0.1, 0.1], [c2, 0.95, 0.15], [c3, 0.8, 0.95], [mixHex(c1, c2, 0.25), 0.05, 0.9]].forEach((a, i) => {
+        d += '<radialGradient id="' + u + "m" + i + '"><stop offset="0" stop-color="' + a[0] + '" stop-opacity="' + (0.7 * (dk ? 1 : 0.6)).toFixed(2) + '"/><stop offset="1" stop-color="' + a[0] + '" stop-opacity="0"/></radialGradient>';
+        s += '<circle cx="' + (a[1] * W + (R() - 0.5) * 120).toFixed(0) + '" cy="' + (a[2] * H + (R() - 0.5) * 100).toFixed(0) + '" r="' + (560 + R() * 160).toFixed(0) + '" fill="url(#' + u + "m" + i + ')"/>';
+      });
+      break;
+    }
+    case "waves": {
+      const f1 = mixHex(c1, dk ? "#000000" : "#ffffff", dk ? 0.2 : 0.35), f2 = mixHex(c2, dk ? "#000000" : "#ffffff", dk ? 0.1 : 0.3);
+      s += '<path d="' + wavePath(W, H, 640, 55, R() * 6, 1.4) + '" fill="' + f1 + '" opacity="' + (dk ? 0.55 : 0.35) + '"/>' +
+        '<path d="' + wavePath(W, H, 710, 48, R() * 6, 1.9) + '" fill="' + f2 + '" opacity="' + (dk ? 0.6 : 0.4) + '"/>' +
+        '<path d="' + wavePath(W, H, 790, 38, R() * 6, 2.4) + '" fill="' + c1 + '" opacity="' + (dk ? 0.5 : 0.3) + '"/>' +
+        '<g transform="translate(1600 0) scale(-1 1)"><path d="M0,0 L0,150 Q260,230 520,120 T1000,0Z" fill="' + c2 + '" opacity="' + (dk ? 0.25 : 0.16) + '"/></g>';
+      break;
+    }
+    case "dots": {
+      d += '<pattern id="' + u + 'p" width="46" height="46" patternUnits="userSpaceOnUse"><circle cx="23" cy="23" r="4" fill="' + c1 + '" opacity="' + (dk ? 0.38 : 0.28) + '"/></pattern>' +
+        '<radialGradient id="' + u + 'r"><stop offset="0" stop-color="' + c2 + '" stop-opacity="' + (dk ? 0.6 : 0.35) + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>';
+      s += '<circle cx="' + (R() > 0.5 ? 1450 : 150) + '" cy="150" r="620" fill="url(#' + u + 'r)"/><rect width="' + W + '" height="' + H + '" fill="url(#' + u + 'p)"/>';
+      break;
+    }
+    case "grid": {
+      d += '<pattern id="' + u + 'p" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="' + c1 + '" stroke-opacity="' + (dk ? 0.28 : 0.18) + '" stroke-width="2"/></pattern>' +
+        '<radialGradient id="' + u + 'r"><stop offset="0" stop-color="' + c2 + '" stop-opacity="' + (dk ? 0.55 : 0.3) + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>';
+      s += '<circle cx="1350" cy="760" r="700" fill="url(#' + u + 'r)"/><rect width="' + W + '" height="' + H + '" fill="url(#' + u + 'p)"/>';
+      break;
+    }
+    case "blobs": {
+      d += blur;
+      s += '<g filter="url(#' + u + 'f)" opacity="' + (dk ? 0.8 : 0.5) + '">' + [[c1, 200, 160, 330], [c2, 1380, 240, 300], [c3, 1000, 800, 380]].map(a => '<path d="' + blobPath(a[1] + (R() - 0.5) * 120, a[2] + (R() - 0.5) * 100, a[3], R) + '" fill="' + a[0] + '"/>').join("") + "</g>" +
+        '<path d="' + blobPath(1420, 700, 150, R) + '" fill="' + c2 + '" opacity="' + (dk ? 0.35 : 0.22) + '"/>';
+      break;
+    }
+    case "rings": {
+      const cx = R() > 0.5 ? 1380 : 220, cy = 190;
+      for (let i = 0; i < 7; i++) s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (110 + i * 105) + '" fill="none" stroke="' + (i % 2 ? c2 : c1) + '" stroke-opacity="' + ((dk ? 0.5 : 0.34) - i * 0.04).toFixed(2) + '" stroke-width="' + (i % 3 === 0 ? 5 : 2.5) + '"/>';
+      s += '<circle cx="' + (1600 - cx) + '" cy="860" r="190" fill="' + c1 + '" opacity="' + (dk ? 0.3 : 0.18) + '"/>';
+      break;
+    }
+    case "diagonal": {
+      [[c1, 980, 330, dk ? 0.3 : 0.2], [c2, 1280, 220, dk ? 0.34 : 0.22], [c3, 760, 150, dk ? 0.24 : 0.16]].forEach(a => {
+        s += '<polygon points="' + a[1] + ",0 " + (a[1] + a[2]) + ",0 " + (a[1] + a[2] - 460) + ",900 " + (a[1] - 460) + ',900" fill="' + a[0] + '" opacity="' + a[3] + '"/>';
+      });
+      break;
+    }
+    case "stripes": {
+      for (let i = 0; i < 9; i++) s += '<rect x="' + (W - 60 - i * 54) + '" y="0" width="30" height="' + H + '" fill="' + (i % 2 ? c2 : c1) + '" opacity="' + ((dk ? 0.34 : 0.22) - i * 0.025).toFixed(3) + '"/>';
+      s += '<rect x="0" y="0" width="16" height="' + H + '" fill="' + c1 + '" opacity="' + (dk ? 0.8 : 0.6) + '"/>';
+      break;
+    }
+    default: {
+      d += '<radialGradient id="' + u + 'r"><stop offset="0" stop-color="' + c2 + '" stop-opacity="' + (dk ? 0.4 : 0.22) + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>';
+      s += '<circle cx="1500" cy="80" r="520" fill="url(#' + u + 'r)"/><rect x="0" y="0" width="22" height="' + H + '" fill="' + c1 + '" opacity="' + (dk ? 0.85 : 0.65) + '"/>';
+    }
+  }
+  const size = px ? ' width="' + W + '" height="' + H + '"' : "";
+  return '<svg class="sl-bgart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice"' + size + "><defs>" + d + "</defs>" + s + "</svg>";
+}
+const BG_AUTO = ["aurora", "waves", "grid", "blobs", "mesh", "dots", "rings", "diagonal"];
+// Quyết định nền cho một slide (dùng chung cho xem trên web và xuất PPTX)
+function slideBg(s, c, L) {
+  const dkL = ["title", "section", "quote", "closing"].indexOf(L) >= 0;
+  const tone = L === "image-full" ? "dark" : (L === "image-bg" ? "light" : (s.bg_tone === "dark" || s.bg_tone === "light" ? s.bg_tone : (dkL ? "dark" : "light")));
+  let c1 = safeHex(s.bg_c1, c.a), c2 = safeHex(s.bg_c2, c.b);
+  if (c1 === c2) c2 = mixHex(c1, c.d, 0.55);
+  const style = BG_STYLES.indexOf(s.bg_style) >= 0 ? s.bg_style : BG_AUTO[(Number(s.no) || 0) % BG_AUTO.length];
+  return { tone, c1, c2, style, seed: hashStr((s.title || "") + (s.no || "")) };
+}
+
+/* ---------- XUẤT FILE PPTX (PptxGenJS chạy ngay trên trình duyệt) ---------- */
+function slidePhoto(s) {
+  const un = Number(s.use_user_image) || 0;
+  if (un > 0 && AI.userImgs[un - 1] && /^data:image\//.test(AI.userImgs[un - 1].url)) return { url: AI.userImgs[un - 1].url, credit: "Ảnh của bạn" };
+  const u = s.image && safeUrl(s.image.url);
+  return u ? { url: u, credit: (s.image.credit || "Wikimedia Commons") } : null;
+}
+async function loadPptxLib() {
+  if (window.PptxGenJS) return;
+  const urls = ["https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js", "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"];
+  for (const u of urls) {
+    try { await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = u; sc.onload = ok; sc.onerror = () => bad(new Error("x")); document.head.appendChild(sc); }); } catch (e) {}
+    if (window.PptxGenJS) return;
+  }
+  throw new Error("Không tải được thư viện tạo PPTX, hãy kiểm tra mạng rồi thử lại.");
+}
+function blobToDataUrl(b) { return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(b); }); }
+function loadImg(src) { return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("img")); im.src = src; }); }
+// cắt ảnh kiểu "cover" theo đúng tỉ lệ khung rồi nén JPEG, để ảnh trong PPTX không méo và nhẹ
+async function coverJpeg(src, ratio, maxW) {
+  const im = await loadImg(src);
+  let cw = Math.min(maxW, im.naturalWidth), ch = Math.round(cw / ratio);
+  if (ch > im.naturalHeight && ratio) { ch = im.naturalHeight; cw = Math.round(ch * ratio); }
+  const sc = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+  const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch); x.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  return cv.toDataURL("image/jpeg", 0.86);
+}
+const PPT_IMG_CACHE = {};
+async function pptPhotoSrc(url) {
+  if (/^data:/.test(url)) return url;
+  if (PPT_IMG_CACHE[url]) return PPT_IMG_CACHE[url];
+  let src = null;
+  try { const r = await fetch(url, { mode: "cors", referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("x"); src = await blobToDataUrl(await r.blob()); } catch (e) {
+    try { const d = await callApi({ action: "imgProxy", username: currentUser.username, password: currentUser.password, url: url }, 40000); if (d && d.success) src = "data:" + d.mime + ";base64," + d.data; } catch (e2) {}
+  }
+  if (src) PPT_IMG_CACHE[url] = src;
+  return src;
+}
+async function svgToJpeg(svg) {
+  const im = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+  const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 900;
+  cv.getContext("2d").drawImage(im, 0, 0, 1600, 900);
+  return cv.toDataURL("image/jpeg", 0.88);
+}
+function fitFont(arr, w, h, max, min, gapPt) {
+  for (let f = max; f >= min; f--) {
+    const per = Math.max(8, Math.floor((w - 0.45) / (f * 0.0079)));
+    let lines = 0; arr.forEach(t => { lines += Math.max(1, Math.ceil(String(t).length / per)); });
+    if (lines * f * 1.25 / 72 + arr.length * (gapPt || 8) / 72 <= h) return f;
+  }
+  return min;
+}
+async function aiExportPptx(p, btn) {
+  const keep = btn ? btn.textContent : "";
+  const say = t => { if (btn) btn.textContent = t; };
+  if (btn) btn.disabled = true;
+  try {
+    say("⏳ Đang tải thư viện...");
+    await loadPptxLib();
+    const pptx = new PptxGenJS();
+    pptx.layout = "LAYOUT_WIDE";
+    pptx.title = p.title || "Bài thuyết trình"; pptx.author = "TP DESIGN PPTX INTELLIGENCE"; pptx.company = "TP DESIGN PPTX";
+    const c = slideColors(p.palette), hx = v => String(v).replace("#", "");
+    const W = 13.333, H = 7.5, FONT = "Calibri";
+    const total = p.slides.length;
+    for (let i = 0; i < total; i++) {
+      const s = p.slides[i]; say("⏳ Slide " + (i + 1) + "/" + total + "...");
+      const L = s.layout || "bullets", bg = slideBg(s, c, L), dark = bg.tone === "dark", photo = slidePhoto(s);
+      const sl = pptx.addSlide();
+      const centerL = ["title", "section", "quote", "closing", "image-full"].indexOf(L) >= 0;
+      let photoImg = null;
+      if (photo) { const src = await pptPhotoSrc(photo.url); if (src) { try { photoImg = await coverJpeg(src, centerL || L === "image-bg" ? W / H : 1, 1600); } catch (e) {} } }
+      const tc = dark ? "FFFFFF" : "1D1B2E", tt = dark ? "FFFFFF" : hx(c.d), soft = dark ? "E6E4F2" : "3A3752";
+      // nền
+      if (centerL && photoImg) {
+        sl.addImage({ data: photoImg, x: 0, y: 0, w: W, h: H });
+        sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: H, fill: { color: "000000", transparency: 50 }, line: { type: "none" } });
+      } else if (L === "image-bg" && photoImg) {
+        sl.addImage({ data: photoImg, x: 0, y: 0, w: W, h: H });
+      } else {
+        try { sl.addImage({ data: await svgToJpeg(bgSvg(bg.style, bg.c1, bg.c2, bg.tone, bg.seed, true)), x: 0, y: 0, w: W, h: H }); } catch (e) { sl.background = { color: dark ? hx(c.d) : "FFFFFF" }; }
+      }
+      let panelArt = null;
+      if (!photoImg && (L === "image-left" || L === "image-right")) { try { panelArt = await coverJpeg(await svgToJpeg(bgSvg(bg.style, bg.c1, bg.c2, "dark", bg.seed + 7, true)), 1, 1000); } catch (e) {} }
+      const items = (s.items && s.items.length) ? s.items : (s.bullets || []).map(t => ({ heading: "", text: t }));
+      const bl = s.bullets || [];
+      const listArr = bl.length ? bl : items.map(it => (it.heading ? it.heading + ": " : "") + it.text);
+      const heading = (txt, opt) => {
+        const len = String(txt || "").length, fs = len > 95 ? 24 : len > 70 ? 27 : 31;
+        sl.addText(String(txt || ""), Object.assign({ x: 0.7, y: 0.4, w: 11.9, h: 1.2, fontFace: FONT, fontSize: fs, bold: true, color: tt, valign: "middle", margin: 0, fit: "shrink" }, opt || {}));
+        const oy = (opt && opt.y != null ? opt.y : 0.4) + (opt && opt.h != null ? opt.h : 1.2) + 0.06;
+        sl.addShape(pptx.ShapeType.rect, { x: (opt && opt.x) || 0.7, y: oy, w: 1.4, h: 0.07, fill: { color: hx(c.a) }, line: { type: "none" } });
+      };
+      const card = (x, y, w, h, it, alt) => {
+        sl.addShape(pptx.ShapeType.rect, { x, y, w, h, fill: { color: dark ? "FFFFFF" : "000000", transparency: dark ? 90 : 94 }, line: { type: "none" } });
+        sl.addShape(pptx.ShapeType.rect, { x, y, w: 0.09, h, fill: { color: hx(alt ? c.b : c.a) }, line: { type: "none" } });
+        const hs = 22, bodyH = h - (it.heading ? 0.85 : 0.3), fs = fitFont([it.text || ""], w - 0.45, bodyH, 20, 11, 6);
+        const runs = [];
+        if (it.heading) runs.push({ text: it.heading, options: { bold: true, fontSize: hs, color: tt, breakLine: true } });
+        if (it.text) runs.push({ text: it.text, options: { fontSize: fs, color: tc } });
+        sl.addText(runs, { x: x + 0.28, y: y + 0.1, w: w - 0.45, h: h - 0.2, fontFace: FONT, valign: "top", margin: 0, paraSpaceAfter: 6 });
+      };
+      const bullets = (arr, x, y, w, h, maxF) => {
+        if (!arr.length) return;
+        const fs = fitFont(arr, w - 0.3, h, maxF || 24, 12, 10);
+        sl.addText(arr.map(t => ({ text: String(t), options: { bullet: { indent: 22 }, breakLine: true, paraSpaceAfter: 10 } })), { x, y, w, h, fontFace: FONT, fontSize: fs, color: tc, valign: "top", margin: 0, fit: "shrink" });
+      };
+      const photoBox = (x, y, w, h) => {
+        if (photoImg) sl.addImage({ data: photoImg, x, y, w, h });
+        else if (panelArt) sl.addImage({ data: panelArt, x, y, w, h });
+        else sl.addShape(pptx.ShapeType.rect, { x, y, w, h, fill: { color: hx(c.a) }, line: { type: "none" } });
+      };
+
+      if (centerL) {
+        const tl = String(s.title || "").length;
+        if (L === "quote") {
+          sl.addText("“", { x: 0.9, y: 1.1, w: 2, h: 1.6, fontFace: "Georgia", fontSize: 110, color: hx(dark ? c.b : c.a), margin: 0, valign: "top" });
+          sl.addText(String(bl[0] || s.title || ""), { x: 0.9, y: 2.4, w: 11.4, h: 2.9, fontFace: FONT, fontSize: fitFont([bl[0] || s.title || ""], 11.4, 2.9, 36, 20, 6), bold: true, color: tc, valign: "middle", margin: 0 });
+          if (s.subtitle) sl.addText("— " + s.subtitle, { x: 0.9, y: 5.4, w: 11.4, h: 0.7, fontFace: FONT, fontSize: 20, color: soft, margin: 0 });
+        } else {
+          let y0 = 1.9;
+          if (L === "section") { sl.addText(String(s.no || i + 1).padStart(2, "0"), { x: 0.9, y: 1.1, w: 4, h: 1.5, fontFace: FONT, fontSize: 80, bold: true, color: hx(dark ? c.b : c.a), margin: 0 }); y0 = 2.5; }
+          sl.addText(String(s.title || ""), { x: 0.9, y: y0, w: 11.2, h: 2.2, fontFace: FONT, fontSize: tl > 90 ? 32 : tl > 60 ? 38 : 46, bold: true, color: tc, valign: "bottom", margin: 0, fit: "shrink" });
+          sl.addShape(pptx.ShapeType.rect, { x: 0.9, y: y0 + 2.35, w: 1.9, h: 0.1, fill: { color: hx(dark ? c.b : c.a) }, line: { type: "none" } });
+          const subs = [s.subtitle || (L === "title" || L === "section" ? s.purpose : "")].concat(L === "image-full" ? bl.slice(0, 2) : (L === "closing" ? [bl.slice(0, 2).join("  ·  ")] : [])).filter(Boolean);
+          if (subs.length) sl.addText(subs.map(t => ({ text: String(t), options: { breakLine: true, paraSpaceAfter: 8 } })), { x: 0.9, y: y0 + 2.65, w: 11.2, h: 1.9, fontFace: FONT, fontSize: 22, color: soft, valign: "top", margin: 0, fit: "shrink" });
+        }
+      } else if (L === "image-bg") {
+        sl.addShape(pptx.ShapeType.roundRect, { x: 0.9, y: 0.85, w: 11.5, h: 5.8, rectRadius: 0.25, fill: { color: "FFFFFF", transparency: 18 }, line: { color: "FFFFFF", width: 1, transparency: 30 } });
+        heading(s.title, { x: 1.3, y: 1.05, w: 10.7, h: 1.0 });
+        bullets(listArr.slice(0, 4), 1.3, 2.4, 10.7, 4.0, 24);
+      } else if (L === "two-col" || L === "comparison") {
+        heading(s.title);
+        let a, b;
+        if (items.length >= 2 && (items[0].heading || items[1].heading)) { a = items[0]; b = items[1]; }
+        else { const h2 = Math.ceil(listArr.length / 2); a = { heading: "", text: listArr.slice(0, h2).join("\n") }; b = { heading: "", text: listArr.slice(h2).join("\n") }; }
+        card(0.7, 1.95, 5.85, 4.95, a, false); card(6.78, 1.95, 5.85, 4.95, b, true);
+      } else if (L === "grid") {
+        heading(s.title);
+        items.slice(0, 4).forEach((it, k) => card(0.7 + (k % 2) * 6.08, 1.95 + Math.floor(k / 2) * 2.55, 5.85, 2.4, { heading: (k + 1) + ". " + (it.heading || ""), text: it.text }, k % 2 === 1));
+      } else if (L === "timeline") {
+        heading(s.title);
+        const st = items.slice(0, 5), n = st.length || 1, cw = 11.9 / n;
+        sl.addShape(pptx.ShapeType.rect, { x: 0.8, y: 2.55, w: 11.7, h: 0.07, fill: { color: hx(c.a) }, line: { type: "none" } });
+        st.forEach((it, k) => {
+          const x = 0.7 + k * cw;
+          sl.addShape(pptx.ShapeType.ellipse, { x: x + 0.05, y: 2.28, w: 0.6, h: 0.6, fill: { color: hx(c.a) }, line: { color: dark ? hx(c.d) : "FFFFFF", width: 2 } });
+          sl.addText(String(k + 1), { x: x + 0.05, y: 2.28, w: 0.6, h: 0.6, fontFace: FONT, fontSize: 16, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
+          sl.addText(String(it.heading || "Bước " + (k + 1)), { x, y: 3.1, w: cw - 0.2, h: 0.9, fontFace: FONT, fontSize: 20, bold: true, color: tt, valign: "top", margin: 0, fit: "shrink" });
+          sl.addText(String(it.text || ""), { x, y: 4.05, w: cw - 0.2, h: 2.8, fontFace: FONT, fontSize: fitFont([it.text || ""], cw - 0.2, 2.8, 19, 10, 4), color: tc, valign: "top", margin: 0, fit: "shrink" });
+        });
+      } else if (L === "chart" && s.chart && s.chart.data && s.chart.data.length >= 2) {
+        heading(s.title);
+        if (listArr.length) bullets(listArr.slice(0, 3), 0.7, 1.95, 4.5, 4.9, 19);
+        const d = s.chart.data, kind = s.chart.kind || "bar", fc = dark ? "FFFFFF" : "333333";
+        const cols = [c.a, c.b, c.d, "#f5a623", "#4a90e2", "#e94f7a", "#9b9b9b", "#50c8a3"].map(hx);
+        const T = pptx.charts;
+        const common = { x: 5.5, y: 1.95, w: 7.1, h: 4.9, showValue: true, dataLabelColor: fc, dataLabelFontSize: 12, catAxisLabelColor: fc, valAxisLabelColor: fc, catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, showLegend: kind === "pie", legendPos: "r", legendColor: fc, legendFontSize: 13, valGridLine: { color: dark ? "555566" : "DDDDDD", size: 0.5 } };
+        const data = [{ name: s.chart.unit || "Giá trị", labels: d.map(x => String(x.label)), values: d.map(x => Number(x.value)) }];
+        try {
+          if (kind === "pie") sl.addChart(T.PIE, data, Object.assign({}, common, { chartColors: cols.slice(0, d.length), showPercent: true, showValue: false, dataLabelColor: "FFFFFF", dataLabelFontBold: true, dataLabelFontSize: 14 }));
+          else if (kind === "line") sl.addChart(T.LINE, data, Object.assign({}, common, { chartColors: [cols[0]], lineSize: 3, lineDataSymbolSize: 9 }));
+          else sl.addChart(T.BAR, data, Object.assign({}, common, { barDir: "col", chartColors: [cols[0]], barGapWidthPct: 60 }));
+        } catch (e) { bullets(d.map(x => x.label + ": " + x.value + (s.chart.unit || "")), 5.5, 2.0, 7, 4.8, 18); }
+      } else {
+        // bullets, image-left, image-right, hoặc slide ý có ảnh
+        heading(s.title);
+        const withPhoto = L === "image-left" || L === "image-right" || (photoImg && L !== "chart");
+        if (withPhoto) {
+          const left = L === "image-left";
+          photoBox(left ? 0.7 : 7.7, 1.95, 4.95, 4.95);
+          bullets(listArr.slice(0, 5), left ? 6.0 : 0.7, 1.95, 6.7, 4.95, 24);
+        } else bullets(listArr.slice(0, 6), 0.7, 1.95, 11.9, 4.95, 28);
+      }
+      if (photo && photoImg) sl.addText("Ảnh: " + String(photo.credit).slice(0, 70), { x: 6.2, y: 7.12, w: 6.9, h: 0.28, fontFace: FONT, fontSize: 9, color: dark || centerL || L === "image-bg" ? "D8D8E4" : "6B6B7A", align: "right", margin: 0 });
+      sl.addText("TP DESIGN PPTX", { x: 0.7, y: 7.12, w: 3, h: 0.28, fontFace: FONT, fontSize: 9, bold: true, color: dark || centerL ? "C9C6E0" : "9A97B0", margin: 0 });
+      if (s.notes) sl.addNotes(String(s.notes));
+    }
+    if (p.sources && p.sources.length) {
+      const sl = pptx.addSlide(), dk = hx(c.d);
+      sl.background = { color: "F7F5FC" };
+      sl.addText("Nguồn tham khảo", { x: 0.7, y: 0.4, w: 11.9, h: 1.0, fontFace: FONT, fontSize: 30, bold: true, color: dk, margin: 0 });
+      sl.addShape(pptx.ShapeType.rect, { x: 0.7, y: 1.5, w: 1.4, h: 0.07, fill: { color: hx(c.a) }, line: { type: "none" } });
+      const srcs = p.sources.slice(0, 12).map(x => safeUrl(x.url) ? { text: String(x.title || x.url).slice(0, 110), options: { hyperlink: { url: x.url }, breakLine: true, paraSpaceAfter: 8, color: "2B5FD9" } } : null).filter(Boolean);
+      if (srcs.length) sl.addText(srcs, { x: 0.7, y: 1.85, w: 11.9, h: 5.0, fontFace: FONT, fontSize: 15, valign: "top", margin: 0, fit: "shrink" });
+    }
+    say("⏳ Đang đóng gói file...");
+    const name = (p.title || "bai-thuyet-trinh").replace(/[^\wÀ-ỹ -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "bai-thuyet-trinh";
+    await pptx.writeFile({ fileName: name + ".pptx" });
+    say("✅ Đã tải PPTX");
+    setTimeout(() => { if (btn) { btn.textContent = keep; btn.disabled = false; } }, 3500);
+  } catch (e) {
+    console.error(e);
+    showToast(e && e.message ? e.message : "Không tạo được file PPTX", "err");
+    if (btn) { btn.textContent = keep; btn.disabled = false; }
+  }
 }
 
 /* ---------- trình xem từng slide ---------- */
@@ -2608,6 +2995,7 @@ function svShow(i) {
 }
 $ai("svClose").addEventListener("click", svClose);
 $ai("svPrev").addEventListener("click", () => svShow(SV.i - 1));
+$ai("svPptx").addEventListener("click", e => { if (SV.plan) aiExportPptx(SV.plan, e.currentTarget); });
 $ai("svNext").addEventListener("click", () => svShow(SV.i + 1));
 $ai("slideViewer").addEventListener("click", e => { if (e.target.id === "slideViewer") svClose(); });
 document.addEventListener("keydown", e => {
@@ -2657,8 +3045,8 @@ function aiRenderPlan(p) {
     const links = p.sources.map(x => { const u = safeUrl(x.url); return u ? '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(x.title) + "</a>" : ""; }).join("");
     if (links) h += '<div class="ai-src"><b>🔎 Nguồn tra cứu trên mạng</b>' + links + "</div>";
   }
-  h += '<div class="ai-acts"><button class="btn btn-primary" data-a="view">▶ Xem từng slide</button><button class="btn btn-ghost" data-a="copy">📋 Sao chép dàn ý</button><button class="btn btn-ghost" data-a="txt">⬇ Tải dàn ý (.txt)</button></div>';
-  h += '<div class="ai-chips">' + ["Tìm thêm số liệu mới nhất trên mạng", "Thêm ảnh thật cho từng slide", "Viết cụ thể hơn, mạch lạc như văn xuôi", "Rút gọn chữ cho dễ nhìn", "Đổi màu sắc khác"].map(t => '<button class="btn btn-ghost ai-chip" data-q="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>").join("") + "</div>";
+  h += '<div class="ai-acts"><button class="btn btn-primary" data-a="view">▶ Xem từng slide</button><button class="btn btn-primary" data-a="pptx">📥 Tải file PPTX</button><button class="btn btn-ghost" data-a="copy">📋 Sao chép dàn ý</button><button class="btn btn-ghost" data-a="txt">⬇ Tải dàn ý (.txt)</button></div>';
+  h += '<div class="ai-chips">' + ["Tìm thêm số liệu mới nhất trên mạng", "Thêm ảnh thật cho từng slide", "Thiết kế lại nền slide đẹp hơn", "Viết cụ thể hơn, mạch lạc như văn xuôi", "Rút gọn chữ cho dễ nhìn", "Đổi màu sắc khác"].map(t => '<button class="btn btn-ghost ai-chip" data-q="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>").join("") + "</div>";
   box.innerHTML = h; fitSlides(box);
   box.addEventListener("click", e => {
     const n = e.target.closest(".ai-node");
@@ -2668,6 +3056,7 @@ function aiRenderPlan(p) {
     const b = e.target.closest("[data-a]");
     if (!b) return;
     if (b.dataset.a === "view") svOpen(p, 0);
+    else if (b.dataset.a === "pptx") aiExportPptx(p, b);
     else if (b.dataset.a === "copy") {
       (navigator.clipboard ? navigator.clipboard.writeText(aiPlanText(p)) : Promise.reject()).then(() => { b.textContent = "✅ Đã sao chép"; }, () => { b.textContent = "Không sao chép được"; });
     } else if (b.dataset.a === "txt") {
@@ -2700,10 +3089,10 @@ function aiCompress(f) {
   return new Promise((ok, bad) => {
     const im = new Image(), u = URL.createObjectURL(f);
     im.onload = () => {
-      const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
       c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-      const url = c.toDataURL("image/jpeg", 0.82); URL.revokeObjectURL(u);
+      const url = c.toDataURL("image/jpeg", 0.88); URL.revokeObjectURL(u);
       ok({ mime: "image/jpeg", data: url.split(",")[1], url });
     };
     im.onerror = () => bad(new Error("img")); im.src = u;
@@ -2793,6 +3182,195 @@ function aiThinkStart(rid) {
   };
 }
 
+/* ---------- HIỂN THỊ CÂU TRẢ LỜI: Markdown + công thức KaTeX ---------- */
+let KATEX_P = null;
+function loadKatex() {
+  if (window.katex) return Promise.resolve(true);
+  if (KATEX_P) return KATEX_P;
+  KATEX_P = new Promise(ok => {
+    const base = ["https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/", "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/"];
+    let i = 0;
+    const next = () => {
+      if (i >= base.length) { ok(false); return; }
+      const b = base[i++];
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = b + "katex.min.css"; document.head.appendChild(l);
+      const sc = document.createElement("script"); sc.src = b + "katex.min.js";
+      sc.onload = () => ok(!!window.katex); sc.onerror = () => { l.remove(); next(); };
+      document.head.appendChild(sc);
+    };
+    next();
+  });
+  return KATEX_P;
+}
+// công thức không có KaTeX thì vẫn đọc được: đổi LaTeX cơ bản thành ký hiệu thường
+function texPlain(t) {
+  const sup = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "n": "ⁿ", "+": "⁺", "-": "⁻" };
+  let s = String(t);
+  for (let i = 0; i < 4; i++) s = s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\s*\{([^{}]*)\}/g, "√($1)");
+  s = s.replace(/\\to\b|\\rightarrow\b/g, "→").replace(/\\lim\s*_\s*\{([^{}]*)\}/g, "lim[$1]").replace(/\\lim\b/g, "lim")
+    .replace(/\^\{([^{}]*)\}/g, (m, a) => a.split("").map(c => sup[c] || c).join("")).replace(/\^([0-9n])/g, (m, c) => sup[c] || "^" + c)
+    .replace(/_\{([^{}]*)\}/g, "_($1)")
+    .replace(/\\(sin|cos|tan|log|ln|max|min)\b/g, "$1").replace(/\\infty/g, "∞").replace(/\\pi/g, "π").replace(/\\(cdot|times)/g, "·")
+    .replace(/\\(leq?|geq?|neq?)\b/g, m => ({ "\\le": "≤", "\\leq": "≤", "\\ge": "≥", "\\geq": "≥", "\\ne": "≠", "\\neq": "≠" }[m] || m)).replace(/\\int/g, "∫").replace(/\\sum/g, "Σ")
+    .replace(/\\(left|right)\b/g, "").replace(/\\[,;! ]/g, " ").replace(/[{}]/g, "");
+  return s;
+}
+function mdInline(s) {
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\*)/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function mdRender(src) {
+  const maths = [];
+  let t = String(src || "").replace(/\r/g, "");
+  const keep = (tex, disp) => { maths.push({ tex, disp }); return "\u0001" + (maths.length - 1) + "\u0001"; };
+  const blocks = [];
+  t = t.replace(/```([\w+-]*)\n?([\s\S]*?)```/g, (m, lang, code) => { blocks.push('<pre class="md-code"><code>' + escapeHtml(code.replace(/\n$/, "")) + "</code></pre>"); return "\u0002" + (blocks.length - 1) + "\u0002"; });
+  t = t.replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => keep(x.trim(), true)).replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => keep(x.trim(), true))
+    .replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => keep(x.trim(), false)).replace(/(^|[^\\$\d])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?![\d$])/g, (m, pre, x) => pre + keep(x, false));
+  const lines = t.split("\n"); let h = "", list = null, para = [], tbl = [];
+  const endPara = () => { if (para.length) { h += "<p>" + mdInline(escapeHtml(para.join("\n"))).replace(/\n/g, "<br>") + "</p>"; para = []; } };
+  const endList = () => { if (list) { h += "</" + list + ">"; list = null; } };
+  const endTbl = () => {
+    if (!tbl.length) return;
+    const rows = tbl.filter(r => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r) || !/-/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, "").split("|").map(c => c.trim()));
+    h += '<div class="md-tbl"><table>' + rows.map((r, i) => "<tr>" + r.map(c => (i === 0 ? "<th>" : "<td>") + mdInline(escapeHtml(c)) + (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("") + "</table></div>"; tbl = [];
+  };
+  lines.forEach(ln => {
+    let m;
+    if (/^\s*\|.*\|\s*$/.test(ln)) { endPara(); endList(); tbl.push(ln); return; } else endTbl();
+    if (/^\u0002\d+\u0002$/.test(ln.trim())) { endPara(); endList(); h += ln.trim(); return; }
+    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) { endPara(); endList(); h += '<div class="md-h">' + mdInline(escapeHtml(m[2])) + "</div>"; return; }
+    if ((m = ln.match(/^\s*(?:[-*•])\s+(.*)$/))) { endPara(); if (list !== "ul") { endList(); h += "<ul>"; list = "ul"; } h += "<li>" + mdInline(escapeHtml(m[1])) + "</li>"; return; }
+    if ((m = ln.match(/^\s*(\d+)[.)]\s+(.*)$/))) { endPara(); if (list !== "ol") { endList(); h += "<ol>"; list = "ol"; } h += "<li>" + mdInline(escapeHtml(m[2])) + "</li>"; return; }
+    if (!ln.trim()) { endPara(); endList(); return; }
+    endList(); para.push(ln);
+  });
+  endPara(); endList(); endTbl();
+  h = h.replace(/\u0002(\d+)\u0002/g, (m, i) => blocks[+i]);
+  h = h.replace(/\u0001(\d+)\u0001/g, (m, i) => { const x = maths[+i]; return '<span class="kx' + (x.disp ? " disp" : "") + '" data-tex="' + escapeHtml(x.tex) + '">' + escapeHtml(texPlain(x.tex)) + "</span>"; });
+  return h;
+}
+function mdMath(root) {
+  const els = root.querySelectorAll(".kx[data-tex]:not([data-done])");
+  if (!els.length) return;
+  loadKatex().then(okk => {
+    if (!okk) return;
+    els.forEach(el => {
+      try { el.innerHTML = katex.renderToString(el.dataset.tex, { displayMode: el.classList.contains("disp"), throwOnError: false, strict: "ignore", trust: false }); el.dataset.done = "1"; } catch (e) {}
+    });
+    aiScroll();
+  });
+}
+function aiAddBotMd(text, sources) {
+  const d = aiAddMsg("bot", "");
+  d.classList.add("md"); d.style.whiteSpace = "normal";
+  let h = mdRender(text);
+  if (sources && sources.length) h += '<div class="md-src">Nguồn: ' + sources.map(s => /^https:\/\//.test(s.url || "") ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(String(s.title || s.url).slice(0, 60)) + "</a>" : "").filter(Boolean).join(" · ") + "</div>";
+  h += '<div class="md-acts"><button data-x="slide">🎨 Làm slide từ câu trả lời này</button><button data-x="copy">📋 Sao chép</button></div>';
+  d.innerHTML = h; mdMath(d); aiScroll();
+  d.querySelector(".md-acts").addEventListener("click", e => {
+    const b = e.target.closest("button[data-x]"); if (!b) return;
+    if (b.dataset.x === "slide") aiToSlide(text);
+    else (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { b.textContent = "✅ Đã sao chép"; }, () => { b.textContent = "Không sao chép được"; });
+  });
+  return d;
+}
+
+
+/* ---------- BETA 3: chế độ làm việc + lịch sử trò chuyện ---------- */
+function aiNewId() { return "c" + Math.random().toString(36).slice(2, 12).padEnd(9, "x"); }
+function aiAgo(ts) {
+  const d = new Date(ts), n = new Date(), p = v => String(v).padStart(2, "0");
+  const hm = p(d.getHours()) + ":" + p(d.getMinutes());
+  if (d.toDateString() === n.toDateString()) return "Hôm nay " + hm;
+  const y = new Date(n.getTime() - 864e5); if (d.toDateString() === y.toDateString()) return "Hôm qua " + hm;
+  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function aiHistRender() {
+  const box = $ai("aiHistList");
+  if (!AI.convs.length) { box.innerHTML = '<div class="ah-empty">Chưa có cuộc trò chuyện nào.<br>Hãy gửi tin nhắn đầu tiên, mình sẽ lưu lại tại đây.</div>'; return; }
+  box.innerHTML = AI.convs.map(c => '<div class="ah-it' + (c.mode === "assistant" ? " asst" : "") + (c.id === AI.convId ? " on" : "") + '" data-id="' + escapeHtml(c.id) + '"><span class="ah-ic">' + (c.mode === "assistant" ? "💬" : "🎨") + '</span><div class="ah-tx"><b>' + escapeHtml(c.title || "Cuộc trò chuyện") + "</b><small>" + (c.mode === "assistant" ? "Trợ lý" : "Slide") + " · " + escapeHtml(aiAgo(c.updated)) + " · " + (Math.ceil((c.n || 0) / 2)) + ' lượt</small></div><button class="ah-del" data-del="' + escapeHtml(c.id) + '" title="Xóa cuộc trò chuyện">🗑</button></div>').join("");
+}
+function aiUpsertConv(c) {
+  if (!c || !c.id) return;
+  const i = AI.convs.findIndex(x => x.id === c.id);
+  const prev = i >= 0 ? AI.convs[i] : null;
+  const row = { id: c.id, mode: c.mode, title: c.title, updated: c.updated || Date.now(), n: ((prev && prev.n) || 0) + 2 };
+  if (i >= 0) AI.convs.splice(i, 1);
+  AI.convs.unshift(row); aiHistRender();
+}
+function aiStartNew() {
+  AI.convId = aiNewId(); AI.plan = null; AI.userImgs = [];
+  $ai("aiMsgs").innerHTML = "";
+  aiGreet(AI.name || (currentUser && currentUser.hoTen) || "bạn");
+  aiHistRender();
+}
+async function aiSetMode(m, o) {
+  o = o || {};
+  if (AI.busy || !AI.vip) return;
+  AI.mode = m === "assistant" ? "assistant" : "slide";
+  try { localStorage.setItem("tp_ai_mode", AI.mode); } catch (e) {}
+  aiApplyModeUI();
+  const last = AI.convs.find(c => c.mode === AI.mode);
+  if (last && !o.fresh) await aiOpenConv(last.id); else aiStartNew();
+}
+function aiLoadingMsgs() { $ai("aiMsgs").innerHTML = '<div class="ai-loadhist"><span></span><span></span><span></span></div>'; }
+async function aiOpenConv(id) {
+  if (AI.busy) return;
+  AI.busy = true; $ai("aiSend").disabled = true;
+  aiLoadingMsgs();
+  const d = await callApi({ action: "chatLoad", username: currentUser.username, password: currentUser.password, convId: id }, 30000);
+  AI.busy = false; $ai("aiSend").disabled = !AI.vip;
+  $ai("aiMsgs").innerHTML = "";
+  if (!d || !d.success) { showToast((d && d.message) || "Không mở được cuộc trò chuyện này", "err"); AI.convs = AI.convs.filter(c => c.id !== id); aiStartNew(); return; }
+  AI.convId = id; AI.mode = d.mode === "assistant" ? "assistant" : "slide"; AI.plan = null;
+  try { localStorage.setItem("tp_ai_mode", AI.mode); } catch (e) {}
+  aiApplyModeUI();
+  let nImg = 0, lastUser = "";
+  (d.msgs || []).forEach(m => {
+    if (m.w === "user") { nImg += Number(m.n) || 0; lastUser = m.t || ""; aiAddMsg("user", (m.t || "") + (m.n ? "\n📎 " + m.n + " ảnh đã gửi (không lưu lại ảnh)" : "")); }
+    else if (m.md) aiAddBotMd(m.t || "", m.src);
+    else { aiAddMsg("bot", m.t || ""); if (m.plan && m.plan.slides && m.plan.slides.length) aiRenderPlan(m.plan); }
+  });
+  AI.userImgs = Array.from({ length: Math.min(9, nImg) }, () => ({ url: "" }));   // giữ đúng số thứ tự ảnh để ảnh gửi mới không đè lên ảnh cũ
+  if (!(d.msgs || []).length) aiGreet(AI.name || "bạn");
+  aiHistRender(); aiScroll();
+}
+async function aiBoot(name) {
+  AI.name = name;
+  let saved = "slide"; try { saved = localStorage.getItem("tp_ai_mode") === "assistant" ? "assistant" : "slide"; } catch (e) {}
+  AI.mode = saved; aiApplyModeUI(); aiLoadingMsgs(); AI.convId = aiNewId();
+  const d = await callApi({ action: "chatList", username: currentUser.username, password: currentUser.password }, 25000);
+  AI.convs = (d && d.success && d.list) ? d.list : [];
+  aiHistRender();
+  const last = AI.convs.find(c => c.mode === saved);
+  if (last) await aiOpenConv(last.id); else aiStartNew();
+}
+$ai("aiTabs").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b && b.dataset.m !== AI.mode) aiSetMode(b.dataset.m); });
+$ai("aiHistBtn").addEventListener("click", () => { aiHistRender(); $ai("aiHist").classList.toggle("open"); });
+$ai("aiHistClose").addEventListener("click", () => $ai("aiHist").classList.remove("open"));
+$ai("aiHistList").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    e.stopPropagation();
+    const id = del.dataset.del;
+    if (!confirm("Xóa cuộc trò chuyện này khỏi lịch sử? Thao tác không hoàn tác được.")) return;
+    AI.convs = AI.convs.filter(c => c.id !== id); aiHistRender();
+    callApi({ action: "chatDelete", username: currentUser.username, password: currentUser.password, convId: id }, 25000);
+    if (id === AI.convId) aiStartNew();
+    return;
+  }
+  const it = e.target.closest(".ah-it");
+  if (it && !AI.busy && it.dataset.id !== AI.convId) { $ai("aiHist").classList.remove("open"); await aiOpenConv(it.dataset.id); }
+});
+// Từ câu trả lời của Trợ lý chuyển thành bài thuyết trình
+async function aiToSlide(text) {
+  if (AI.busy) return;
+  await aiSetMode("slide", { fresh: true });
+  $ai("aiTxt").value = "Làm slide từ nội dung sau:\n\n" + String(text).slice(0, 20000);
+  aiSend();
+}
+
 /* ---------- gửi ---------- */
 async function aiSend() {
   if (!AI.vip || AI.busy || !currentUser) return;
@@ -2810,7 +3388,7 @@ async function aiSend() {
   const th = aiThinkStart(rid);
 
   let data = await callApiPost({
-    action: "chat", username: currentUser.username, password: currentUser.password, rid, text,
+    action: "chat", username: currentUser.username, password: currentUser.password, rid, text, mode: AI.mode, convId: AI.convId,
     imgBase: AI.userImgs.length,
     images: imgs.map(i => ({ mime: i.mime, data: i.data }))
   }, 120000);
@@ -2837,7 +3415,16 @@ async function aiSend() {
   imgs.slice(0, Math.max(0, 9 - AI.userImgs.length)).forEach(i => AI.userImgs.push({ url: i.url }));
   let reply = data.reply || "";
   if (data.changes && data.changes.length) reply += "\n\nĐã thay đổi:\n" + data.changes.map(c => "• " + c).join("\n");
-  aiAddMsg("bot", reply);
+  if (data.conv) aiUpsertConv(data.conv);
+  if (data.mode === "answer") {
+    const bd = aiAddBotMd(reply, data.sources);
+    if (data.suggestMode === "slide") {
+      const sw = document.createElement("div"); sw.className = "md-acts";
+      sw.innerHTML = '<button>🎨 Chuyển sang Thiết kế slide và làm luôn</button>';
+      sw.firstChild.onclick = async () => { await aiSetMode("slide", { fresh: true }); $ai("aiTxt").value = text; aiSend(); };
+      bd.appendChild(sw);
+    }
+  } else aiAddMsg("bot", reply);
   if (data.slides && data.slides.length) aiRenderPlan(data);
 }
 
