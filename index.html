@@ -1452,7 +1452,7 @@
 
 <script>
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwZiH9cShCc8xg9kJJhGVbTOdAdShizSjr56sJ0kg6EyT3Zfe0UW7a8HzzKPUuh7nZHUw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwe3MT9-UFHoKb3B2s-5F30ycDc3elUqm7keS7p_weP5JTPUV2HGn63ev4Atk_jBApJhQ/exec",
   API_TIMEOUT_MS: 30000
 };
 
@@ -3408,7 +3408,6 @@ async function aiSend() {
   }, 120000);
   // Kết nối chậm/đứt: máy chủ vẫn xử lý tiếp và lưu kết quả, nên hỏi lại thay vì báo lỗi ngay
   if (data && data.networkError) {
-    th.note("Máy chủ đang bận xử lý lâu, mình chờ kết quả giúp bạn (không cần gửi lại)");
     const t1 = Date.now(); let got = null;
     while (Date.now() - t1 < 240000) {
       await new Promise(r => setTimeout(r, 5000));
