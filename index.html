@@ -769,6 +769,9 @@
   .ai-gcard h2 { margin: 0 0 6px; font-size: 18px; font-family: var(--font-display); }
   .ai-gcard p { margin: 0 0 14px; font-size: 13px; color: #e4e7ff; line-height: 1.55; }
   .ai-gcard .btn { width: 100%; margin-top: 8px; padding: 12px; text-decoration: none; }
+  .ai-gcard .ai-code { display: flex; align-items: stretch; gap: 8px; margin-top: 4px; }
+  .ai-gcard .ai-code input { flex: 1 1 auto; min-width: 0; width: auto; height: 44px; box-sizing: border-box; }
+  .ai-gcard .ai-code .btn { width: auto; flex: none; margin-top: 0; height: 44px; padding: 0 18px; white-space: nowrap; }
   @media (max-width: 560px) { .ai-m { max-width: 96%; } .ai-flow { grid-template-columns: repeat(1, 1fr); } .ai-stage { height: calc(100vh - 110px); } }
 
   /* ==========================================
@@ -1449,7 +1452,7 @@
 
 <script>
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwAG_HETDr8PQjvFGwwG9J_N7PJGR8_eqew7NEsgPidvbSDJhdcp0ySqElvYPtGBo-F7A/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwZiH9cShCc8xg9kJJhGVbTOdAdShizSjr56sJ0kg6EyT3Zfe0UW7a8HzzKPUuh7nZHUw/exec",
   API_TIMEOUT_MS: 30000
 };
 
@@ -2371,7 +2374,7 @@ async function aiSyncVip() {
    AI SLIDE: TP DESIGN PPTX INTELLIGENCE - BETA 3
    Dùng chung tài khoản đang đăng nhập. VIP lấy từ cột H sheet Users.
    ========================================== */
-const AI = { vip: false, busy: false, checked: false, files: [], plan: null, userImgs: [], mode: "slide", convId: "", convs: [], name: "" };
+const AI = { vip: false, busy: false, checked: false, files: [], plan: null, userImgs: [], mode: "slide", convId: "", convs: [], name: "", loadTok: 0, sendConv: "", pend: null };
 const $ai = id => document.getElementById(id);
 
 async function callApiPost(params, timeoutMs) {
@@ -2528,7 +2531,7 @@ $ai("aiCodeBtn").addEventListener("click", () => activateVipCode($ai("aiCode").v
 $ai("aiCode").addEventListener("keydown", e => { if (e.key === "Enter" && !e.repeat) activateVipCode(e.target.value, $ai("aiCodeBtn"), $ai("aiCodeMsg")); });
 $ai("aiRecheck").addEventListener("click", () => { AI.checked = false; aiCheck(); });
 $ai("aiNew").addEventListener("click", async () => {
-  if (!AI.vip || AI.busy) return;
+  if (!AI.vip) return;
   aiStartNew();
 });
 
@@ -3164,6 +3167,7 @@ function aiThinkStart(rid) {
   }, 3000);
 
   return {
+    el: box,
     note(label) {
       if (stopped) return;
       const now = Date.now();
@@ -3300,40 +3304,46 @@ function aiUpsertConv(c) {
   AI.convs.unshift(row); aiHistRender();
 }
 function aiStartNew() {
-  AI.convId = aiNewId(); AI.plan = null; AI.userImgs = [];
+  AI.loadTok++; AI.convId = aiNewId(); AI.plan = null; AI.userImgs = [];
   $ai("aiMsgs").innerHTML = "";
   aiGreet(AI.name || (currentUser && currentUser.hoTen) || "bạn");
   aiHistRender();
 }
 async function aiSetMode(m, o) {
   o = o || {};
-  if (AI.busy || !AI.vip) return;
+  if (!AI.vip) return;
   AI.mode = m === "assistant" ? "assistant" : "slide";
   try { localStorage.setItem("tp_ai_mode", AI.mode); } catch (e) {}
   aiApplyModeUI();
-  const last = AI.convs.find(c => c.mode === AI.mode);
-  if (last && !o.fresh) await aiOpenConv(last.id); else aiStartNew();
+  const pd = AI.busy && AI.pend && AI.pend.mode === AI.mode && !o.fresh ? AI.pend : null;   // cuộc đang được AI xử lý ở chế độ này
+  const last = pd ? { id: pd.cid } : AI.convs.find(c => c.mode === AI.mode);
+  if (pd && !AI.convs.some(c => c.id === pd.cid)) { AI.loadTok++; AI.convId = pd.cid; AI.plan = null; $ai("aiMsgs").innerHTML = ""; aiReattach(pd.cid); aiHistRender(); }
+  else if (last && !o.fresh) await aiOpenConv(last.id); else aiStartNew();
 }
 function aiLoadingMsgs() { $ai("aiMsgs").innerHTML = '<div class="ai-loadhist"><span></span><span></span><span></span></div>'; }
+function aiReattach(id) {
+  // AI vẫn đang xử lý đúng cuộc này: dựng lại tin nhắn đang gửi và khung tiến trình
+  if (AI.busy && AI.pend && AI.pend.cid === id) { $ai("aiMsgs").appendChild(AI.pend.userEl); $ai("aiMsgs").appendChild(AI.pend.thEl); aiScroll(); }
+}
 async function aiOpenConv(id) {
-  if (AI.busy) return;
-  AI.busy = true; $ai("aiSend").disabled = true;
+  const tok = ++AI.loadTok;
   aiLoadingMsgs();
   const d = await callApi({ action: "chatLoad", username: currentUser.username, password: currentUser.password, convId: id }, 30000);
-  AI.busy = false; $ai("aiSend").disabled = !AI.vip;
+  if (tok !== AI.loadTok) return;                      // khách đã bấm sang cuộc/chế độ khác trong lúc chờ
   $ai("aiMsgs").innerHTML = "";
   if (!d || !d.success) { showToast((d && d.message) || "Không mở được cuộc trò chuyện này", "err"); AI.convs = AI.convs.filter(c => c.id !== id); aiStartNew(); return; }
   AI.convId = id; AI.mode = d.mode === "assistant" ? "assistant" : "slide"; AI.plan = null;
   try { localStorage.setItem("tp_ai_mode", AI.mode); } catch (e) {}
   aiApplyModeUI();
-  let nImg = 0, lastUser = "";
+  let nImg = 0;
   (d.msgs || []).forEach(m => {
-    if (m.w === "user") { nImg += Number(m.n) || 0; lastUser = m.t || ""; aiAddMsg("user", (m.t || "") + (m.n ? "\n📎 " + m.n + " ảnh đã gửi (không lưu lại ảnh)" : "")); }
+    if (m.w === "user") { nImg += Number(m.n) || 0; aiAddMsg("user", (m.t || "") + (m.n ? "\n📎 " + m.n + " ảnh đã gửi (không lưu lại ảnh)" : "")); }
     else if (m.md) aiAddBotMd(m.t || "", m.src);
     else { aiAddMsg("bot", m.t || ""); if (m.plan && m.plan.slides && m.plan.slides.length) aiRenderPlan(m.plan); }
   });
   AI.userImgs = Array.from({ length: Math.min(9, nImg) }, () => ({ url: "" }));   // giữ đúng số thứ tự ảnh để ảnh gửi mới không đè lên ảnh cũ
-  if (!(d.msgs || []).length) aiGreet(AI.name || "bạn");
+  if (!(d.msgs || []).length && !(AI.busy && AI.pend && AI.pend.cid === id)) aiGreet(AI.name || "bạn");
+  aiReattach(id);
   aiHistRender(); aiScroll();
 }
 async function aiBoot(name) {
@@ -3361,11 +3371,11 @@ $ai("aiHistList").addEventListener("click", async e => {
     return;
   }
   const it = e.target.closest(".ah-it");
-  if (it && !AI.busy && it.dataset.id !== AI.convId) { $ai("aiHist").classList.remove("open"); await aiOpenConv(it.dataset.id); }
+  if (it && it.dataset.id !== AI.convId) { $ai("aiHist").classList.remove("open"); await aiOpenConv(it.dataset.id); }
 });
 // Từ câu trả lời của Trợ lý chuyển thành bài thuyết trình
 async function aiToSlide(text) {
-  if (AI.busy) return;
+  if (AI.busy) { showToast("AI đang xử lý một yêu cầu khác, bạn đợi xong rồi thử lại nhé", "err"); return; }
   await aiSetMode("slide", { fresh: true });
   $ai("aiTxt").value = "Làm slide từ nội dung sau:\n\n" + String(text).slice(0, 20000);
   aiSend();
@@ -3373,22 +3383,26 @@ async function aiToSlide(text) {
 
 /* ---------- gửi ---------- */
 async function aiSend() {
-  if (!AI.vip || AI.busy || !currentUser) return;
+  if (!AI.vip || !currentUser) return;
+  if (AI.busy) { showToast("AI đang xử lý một yêu cầu khác, bạn đợi xong rồi gửi tiếp nhé", "err"); return; }
   const text = $ai("aiTxt").value.trim();
   if (!text && !AI.files.length) return;
   AI.busy = true; $ai("aiSend").disabled = true;
+  const cid = AI.convId, cmode = AI.mode; AI.sendConv = cid;
   const fl = AI.files.slice(); AI.files = []; aiDrawThumbs();
   $ai("aiTxt").value = ""; $ai("aiTxt").style.height = "auto";
 
   let imgs = [];
   try { imgs = await Promise.all(fl.map(aiCompress)); } catch (e) { /* ảnh lỗi thì bỏ qua */ }
   aiAddMsg("user", text || "(Gửi ảnh)", imgs.map(i => i.url));
+  const userEl = $ai("aiMsgs").lastElementChild;
 
   const rid = "r" + Math.random().toString(36).slice(2, 10);
   const th = aiThinkStart(rid);
+  AI.pend = { cid, mode: cmode, userEl, thEl: th.el };
 
   let data = await callApiPost({
-    action: "chat", username: currentUser.username, password: currentUser.password, rid, text, mode: AI.mode, convId: AI.convId,
+    action: "chat", username: currentUser.username, password: currentUser.password, rid, text, mode: cmode, convId: cid,
     imgBase: AI.userImgs.length,
     images: imgs.map(i => ({ mime: i.mime, data: i.data }))
   }, 120000);
@@ -3407,11 +3421,18 @@ async function aiSend() {
   }
   th.stop(!!(data && data.success));
 
-  AI.busy = false; $ai("aiSend").disabled = !AI.vip;
+  AI.busy = false; AI.pend = null; $ai("aiSend").disabled = !AI.vip;
+  const here = AI.convId === cid;                      // khách còn đang xem đúng cuộc này không
+  if (!here && data && data.success) {
+    if (data.conv) aiUpsertConv(data.conv);
+    showToast("✅ AI đã xử lý xong ở cuộc trò chuyện " + (cmode === "assistant" ? "Trợ lý" : "Thiết kế slide") + ". Mở 🕘 Lịch sử để xem.", "ok");
+    return;
+  }
+  if (!here) { if (data && data.networkError === undefined && data.message) showToast(data.message, "err"); }
   if (handleBlockedResponse(data)) return;
   if (data.notVip) { AI.checked = false; aiCheck(); return; }
   if (data.authError) { showToast(data.message || "Phiên đăng nhập không hợp lệ", "err"); forceLogoutToLogin(); return; }
-  if (!data.success) { aiAddMsg("bot", data.message || "Có lỗi xảy ra, bạn thử lại nhé."); return; }
+  if (!data.success) { if (here) aiAddMsg("bot", data.message || "Có lỗi xảy ra, bạn thử lại nhé."); return; }
   imgs.slice(0, Math.max(0, 9 - AI.userImgs.length)).forEach(i => AI.userImgs.push({ url: i.url }));
   let reply = data.reply || "";
   if (data.changes && data.changes.length) reply += "\n\nĐã thay đổi:\n" + data.changes.map(c => "• " + c).join("\n");
